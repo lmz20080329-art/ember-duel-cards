@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ember Duel — a card duel against Vex, the Ash Duelist</title>
+<link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+<canvas id="embers"></canvas>
+
+<main id="table" aria-label="Ember Duel card table">
+  <section id="enemy-banner" class="banner enemy" aria-label="Opponent"></section>
+  <section id="enemy-hand" class="hand enemy" aria-label="Opponent's hand (face down)"></section>
+
+  <div id="turnbanner" aria-live="polite"></div>
+
+  <section id="centre">
+    <div id="played" aria-label="Last card played"></div>
+    <div id="log" aria-label="Duel log"></div>
+    <div id="controls">
+      <button id="end-turn" type="button">End Turn ⏎</button>
+      <button id="restart" class="ghost" type="button">↻ New duel (R)</button>
+      <button id="mute" class="ghost" type="button">🔊 Sound on (M)</button>
+    </div>
+  </section>
+
+  <section id="player-hand" class="hand player" aria-label="Your hand"></section>
+  <section id="player-banner" class="banner player" aria-label="You"></section>
+</main>
+
+<div id="title-screen" class="overlay">
+  <div class="panel">
+    <h1>EMBER DUEL</h1>
+    <h2>Outplay Vex, the Ash Duelist — 20 HP each, one ember left standing</h2>
+    <div class="fan" id="title-fan"></div>
+    <p>Spend <b>3 ⚡ Energy</b> a turn on strikes, guards and mends.
+       Vex <b>telegraphs her damage</b> — block it, weaken it, or race her.
+       Play <b>two cards of one suit</b> in a turn to <b>Kindle</b> a bonus.</p>
+    <div class="suits">
+      <span style="color:#ff5a3c">◆ Ember burns</span>
+      <span style="color:#38b6ff">● Tide draws</span>
+      <span style="color:#4ade80">▲ Thorn guards</span>
+      <span style="color:#ffc93c">★ Star mends</span>
+    </div>
+    <button id="start" type="button">⚔ Begin the duel</button>
+    <div class="keys">Click a card or press <b>1–8</b> · <b>Space</b> ends your turn · <b>R</b> new duel · <b>M</b> sound</div>
+  </div>
+</div>
+
+<div id="end-screen" class="overlay" hidden>
+  <div class="panel">
+    <h1 id="end-title">★ VICTORY ★</h1>
+    <p id="end-text"></p>
+    <button id="again" type="button">↻ Duel again (R)</button>
+    <div class="keys">Same deck, new shuffle — Vex remembers nothing. You remember everything.</div>
+  </div>
+</div>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
