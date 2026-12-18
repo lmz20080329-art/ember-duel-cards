@@ -1,0 +1,153 @@
+/* Ember Duel — a candle-lit card table. Everything is CSS shapes and
+   gradients: felt, parchment cards, suit colours, floating damage. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  font-family: Georgia, "Times New Roman", serif;
+  background: radial-gradient(120% 90% at 50% 0%, #3a1c10 0%, #1c0d08 55%, #0d0503 100%);
+  color: #f5e6c8; overflow: hidden; user-select: none;
+}
+#embers { position: fixed; inset: 0; pointer-events: none; opacity: .8; }
+#table {
+  position: relative; height: 100vh; max-width: 1280px; margin: 0 auto;
+  display: flex; flex-direction: column; padding: 10px 18px 8px;
+  background:
+    radial-gradient(70% 55% at 50% 46%, rgba(255,150,60,.16), transparent 70%),
+    radial-gradient(90% 80% at 50% 50%, #14532d 0%, #0c3a20 58%, #06240f 100%);
+  border-left: 6px solid #4a2a12; border-right: 6px solid #4a2a12;
+  box-shadow: inset 0 0 90px rgba(0,0,0,.75);
+}
+#table.shake { animation: shake .35s; }
+@keyframes shake { 25% { transform: translateX(-7px); } 60% { transform: translateX(6px); } }
+
+/* ---- duelist banners ---- */
+.banner { display: flex; align-items: center; gap: 14px; }
+.avatar {
+  width: 50px; height: 50px; border-radius: 50%; flex: none; display: grid; place-items: center;
+  font-size: 26px; background: radial-gradient(circle at 35% 30%, #5b3a1e, #241105);
+  border: 3px solid #c9973f; box-shadow: 0 4px 14px rgba(0,0,0,.6);
+}
+.banner.enemy .avatar { border-color: #ff5a3c; background: radial-gradient(circle at 35% 30%, #6e2413, #200a04); }
+.who { min-width: 210px; }
+.who .name { font-size: 21px; font-weight: bold; letter-spacing: .4px; text-shadow: 0 2px 4px #000; }
+.hpbar { height: 20px; margin-top: 4px; background: #2a0f08; border: 2px solid #c9973f; border-radius: 10px; overflow: hidden; position: relative; }
+.hpfill { height: 100%; background: linear-gradient(180deg, #ff8a5c, #d63c14); transition: width .55s ease; }
+.banner.player .hpfill { background: linear-gradient(180deg, #7ee787, #1f9d4d); }
+.hptext { position: absolute; inset: 0; text-align: center; font-size: 14px; font-weight: bold; line-height: 17px; text-shadow: 0 1px 3px #000; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip {
+  font-size: 16px; font-weight: bold; padding: 5px 12px; border-radius: 999px;
+  background: rgba(0,0,0,.55); border: 2px solid #8a6a2f;
+}
+.chip.block { border-color: #7dd3fc; color: #bae6fd; }
+.chip.energy { border-color: #ffc93c; color: #ffe08a; }
+.chip.intent { border-color: #ff5a3c; color: #ffb59d; }
+.chip.pile { border-color: #6b543a; color: #d8c39a; font-size: 14px; }
+
+/* ---- hands and cards ---- */
+.hand { display: flex; justify-content: center; align-items: flex-end; min-height: 178px; }
+.hand.enemy { align-items: flex-start; min-height: 104px; }
+.card {
+  width: 124px; height: 168px; flex: none; margin: 0 -3px; position: relative;
+  border-radius: 13px; padding: 8px 9px; cursor: pointer;
+  background: linear-gradient(165deg, #fff6dd 0%, #f3dfae 55%, #e2c07c 100%);
+  border: 3px solid var(--suit-dark); color: #2b1a08;
+  box-shadow: 0 10px 22px rgba(0,0,0,.55), inset 0 0 0 3px rgba(255,255,255,.35);
+  transition: transform .16s ease, box-shadow .16s ease, filter .16s ease;
+  transform-origin: 50% 110%;
+}
+.hand.player .card:hover, .hand.player .card:focus-visible {
+  transform: translateY(-26px) scale(1.09) rotate(0deg) !important; z-index: 9;
+  box-shadow: 0 22px 34px rgba(0,0,0,.65), 0 0 0 3px var(--suit), 0 0 22px var(--suit);
+  outline: none;
+}
+.card.unaffordable { filter: grayscale(.75) brightness(.72); cursor: not-allowed; }
+.card .cost {
+  position: absolute; top: -11px; left: -11px; width: 38px; height: 38px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 21px; font-weight: bold; color: #fff;
+  background: radial-gradient(circle at 35% 30%, #ffe08a, #d99a16 70%); border: 3px solid #6b4e00;
+  text-shadow: 0 1px 2px #6b4e00; z-index: 2;
+}
+.card .suitband {
+  margin: -8px -9px 6px; padding: 5px 4px 4px 29px; border-radius: 10px 10px 0 0;
+  background: linear-gradient(90deg, var(--suit-dark), var(--suit)); color: #fff;
+  font-size: 13px; font-weight: bold; letter-spacing: 0; text-shadow: 0 1px 3px rgba(0,0,0,.6);
+  white-space: nowrap; overflow: hidden;
+}
+.card .art { text-align: center; font-size: 52px; line-height: 1.05; color: var(--suit-dark);
+  text-shadow: 0 3px 0 rgba(0,0,0,.14); }
+.card .big { text-align: center; font-size: 27px; font-weight: bold; color: var(--suit-dark); }
+.card .text { text-align: center; font-size: 13.5px; line-height: 1.25; margin-top: 3px; }
+.card .key {
+  position: absolute; bottom: 5px; right: 7px; font-size: 12px; font-weight: bold;
+  background: rgba(43,26,8,.85); color: #ffe9bb; border-radius: 5px; padding: 1px 6px;
+}
+.card.back {
+  width: 72px; height: 100px; cursor: default;
+  background:
+    repeating-linear-gradient(45deg, rgba(255,201,60,.22) 0 6px, transparent 6px 12px),
+    linear-gradient(160deg, #7a1d0e, #3d0d04);
+  border-color: #c9973f; display: grid; place-items: center;
+  font-size: 40px; color: #ffc93c; text-shadow: 0 0 14px rgba(255,140,40,.9);
+}
+.card.dealt { animation: deal .45s cubic-bezier(.2,1.4,.4,1) backwards; }
+@keyframes deal { from { transform: translateY(-70px) rotate(-9deg) scale(.7); opacity: 0; } }
+.card.played-fly { animation: fly .5s ease forwards; }
+@keyframes fly { to { transform: translateY(-190px) scale(1.12) rotate(-3deg); opacity: 0; } }
+
+/* ---- centre strip: played card, log, controls ---- */
+#centre { flex: 1; display: flex; align-items: center; gap: 18px; min-height: 0; }
+#played { width: 150px; display: grid; place-items: center; padding-left: 14px; }
+#played .card { width: 112px; height: 156px; margin: 0; cursor: default; transform: rotate(-4deg); }
+#played .empty { color: rgba(245,230,200,.55); font-style: italic; text-align: center; font-size: 15px; }
+#log {
+  flex: 1; height: 112px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end;
+  background: rgba(0,0,0,.42); border: 2px solid rgba(201,151,63,.5); border-radius: 12px; padding: 8px 14px;
+  font-size: 15.5px; line-height: 1.45;
+}
+#log div:last-child { color: #ffe08a; font-weight: bold; }
+#controls { width: 190px; display: flex; flex-direction: column; gap: 10px; }
+button {
+  font-family: inherit; font-size: 19px; font-weight: bold; cursor: pointer;
+  padding: 13px 16px; border-radius: 12px; border: 3px solid #6b4e00; color: #2b1a08;
+  background: linear-gradient(180deg, #ffe08a, #e0a51f); box-shadow: 0 6px 16px rgba(0,0,0,.5);
+  transition: transform .1s ease, filter .1s ease;
+}
+button:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.08); }
+button:disabled { filter: grayscale(.8) brightness(.6); cursor: not-allowed; }
+button.ghost { background: rgba(0,0,0,.5); color: #f5e6c8; border-color: #8a6a2f; font-size: 15px; padding: 9px; }
+#turnbanner {
+  text-align: center; font-size: 24px; font-weight: bold; letter-spacing: 1px;
+  text-shadow: 0 2px 6px #000; min-height: 30px; color: #ffe08a;
+}
+.floatnum {
+  position: fixed; z-index: 40; font-size: 42px; font-weight: bold; pointer-events: none;
+  text-shadow: 0 3px 6px #000; animation: floatup 1.05s ease-out forwards;
+}
+@keyframes floatup { to { transform: translateY(-74px) scale(1.25); opacity: 0; } }
+
+/* ---- overlays: title, help, win, lose ---- */
+.overlay {
+  position: fixed; inset: 0; z-index: 50; display: grid; place-items: center;
+  background: radial-gradient(80% 80% at 50% 45%, rgba(20,8,2,.55), rgba(5,2,0,.92));
+}
+.overlay[hidden] { display: none; }
+.panel {
+  text-align: center; max-width: 820px; padding: 20px 44px 24px;
+  background: rgba(12, 5, 1, .78); border: 2px solid rgba(201,151,63,.65);
+  border-radius: 22px; box-shadow: 0 24px 60px rgba(0,0,0,.7);
+}
+.panel h1 {
+  font-size: 74px; letter-spacing: 3px; line-height: 1;
+  background: linear-gradient(180deg, #fff3c4, #ffc93c 45%, #ff5a3c 90%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 5px 10px rgba(0,0,0,.8));
+}
+.panel h2 { font-size: 30px; color: #ffe08a; margin: 8px 0 14px; text-shadow: 0 2px 6px #000; }
+.panel p { font-size: 19px; line-height: 1.55; text-shadow: 0 2px 5px #000; }
+.panel .suits { font-size: 21px; margin: 14px 0 2px; letter-spacing: 1px; white-space: nowrap; }
+.panel button { font-size: 25px; padding: 15px 44px; margin-top: 22px; }
+.panel .keys { margin-top: 16px; font-size: 15px; color: #d8c39a; }
+.fan { display: flex; justify-content: center; margin: 6px 0 2px; }
+.fan .card { width: 110px; height: 150px; cursor: default; }
+.fan .card .suitband { font-size: 13px; }
